@@ -12,6 +12,32 @@ using rabcl::protocol::Imu;
 using rabcl::protocol::JointCmd;
 using rabcl::protocol::JointState;
 using rabcl::protocol::ModeCmd;
+using rabcl::protocol::MotorCommand;
+
+TEST(Convert, MotorCommandsToMsgUsesNamesByIndex)
+{
+  const MotorCommand cmds[2] = {{2, 1.0f, 2.0f, 3.0f}, {0, -1.0f, -2.0f, -3.0f}};
+  const std::vector<std::string> names = {"a", "b", "c"};
+  sensor_msgs::msg::JointState msg;
+  EXPECT_TRUE(Convert::MotorCommandsToMsg(cmds, 2, names, msg));
+  ASSERT_EQ(msg.name.size(), 2u);
+  EXPECT_EQ(msg.name[0], "c");
+  EXPECT_EQ(msg.name[1], "a");
+  EXPECT_DOUBLE_EQ(msg.position[0], 1.0);
+  EXPECT_DOUBLE_EQ(msg.velocity[0], 2.0);
+  EXPECT_DOUBLE_EQ(msg.effort[0], 3.0);
+  EXPECT_DOUBLE_EQ(msg.position[1], -1.0);
+}
+
+TEST(Convert, MotorCommandsToMsgSkipsUnknownId)
+{
+  const MotorCommand cmds[2] = {{5, 1.0f, 0, 0}, {1, 2.0f, 0, 0}};
+  const std::vector<std::string> names = {"a", "b", "c"};
+  sensor_msgs::msg::JointState msg;
+  EXPECT_FALSE(Convert::MotorCommandsToMsg(cmds, 2, names, msg));
+  ASSERT_EQ(msg.name.size(), 1u);
+  EXPECT_EQ(msg.name[0], "b");
+}
 
 TEST(Convert, JointStatesToMsgUsesNamesByIndex)
 {

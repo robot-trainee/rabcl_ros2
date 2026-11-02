@@ -23,6 +23,11 @@ public:
     const rabcl::protocol::JointState * joints, uint8_t count,
     const std::vector<std::string> & names, sensor_msgs::msg::JointState & msg);
 
+  // MOTOR_COMMAND → JointState（マイコンがモータに出している指令）。名前の引き方と戻り値は JointStatesToMsg と同じ
+  static bool MotorCommandsToMsg(
+    const rabcl::protocol::MotorCommand * cmds, uint8_t count,
+    const std::vector<std::string> & names, sensor_msgs::msg::JointState & msg);
+
   // IMU → Imu。orientation はオイラー角（heading, roll, pitch）からクォータニオン
   static void ImuToMsg(const rabcl::protocol::Imu & imu, sensor_msgs::msg::Imu & msg);
 

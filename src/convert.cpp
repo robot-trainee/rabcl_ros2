@@ -44,6 +44,29 @@ bool Convert::JointStatesToMsg(
   return all_known;
 }
 
+bool Convert::MotorCommandsToMsg(
+  const rabcl::protocol::MotorCommand * cmds, uint8_t count,
+  const std::vector<std::string> & names, sensor_msgs::msg::JointState & msg)
+{
+  bool all_known = true;
+  msg.name.clear();
+  msg.position.clear();
+  msg.velocity.clear();
+  msg.effort.clear();
+  for (uint8_t i = 0; i < count; ++i) {
+    const auto & c = cmds[i];
+    if (c.id >= names.size()) {
+      all_known = false;
+      continue;
+    }
+    msg.name.push_back(names[c.id]);
+    msg.position.push_back(static_cast<double>(c.position));
+    msg.velocity.push_back(static_cast<double>(c.velocity));
+    msg.effort.push_back(static_cast<double>(c.effort));
+  }
+  return all_known;
+}
+
 void Convert::ImuToMsg(const rabcl::protocol::Imu & imu, sensor_msgs::msg::Imu & msg)
 {
   msg.linear_acceleration.x = imu.acc[0];

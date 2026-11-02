@@ -8,7 +8,7 @@ rabcl 自体は ROS 2 に依存しないので、ROS 2 固有の変換だけを�
 
 | ファイル | 内容 |
 |---|---|
-| `include/rabcl_ros2/convert.hpp` | `Convert` クラス。`JointStatesToMsg`（`JOINT_STATE` → `sensor_msgs/JointState`、関節番号 → 名前）、`ImuToMsg`（`IMU` → `sensor_msgs/Imu`）、`ReferenceIsConsistent` / `ReferenceToChassisVel` / `ReferenceToJointCmds` / `ReferenceToModes`（`rabbits_msgs/ReferenceCommand` → 下りメッセージ、名前 → 番号） |
+| `include/rabcl_ros2/convert.hpp` | `Convert` クラス。`JointStatesToMsg`（`JOINT_STATE` → `sensor_msgs/JointState`、関節番号 → 名前）、`MotorCommandsToMsg`（`MOTOR_COMMAND` → `sensor_msgs/JointState`、同じ引き方）、`ImuToMsg`（`IMU` → `sensor_msgs/Imu`）、`ReferenceIsConsistent` / `ReferenceToChassisVel` / `ReferenceToJointCmds` / `ReferenceToModes`（`rabbits_msgs/ReferenceCommand` → 下りメッセージ、名前 → 番号） |
 | `include/rabcl_ros2/utils.hpp` | `Utils` クラス。beta 用の旧変換（`AttractsCommand` ⇔ `rabcl::Info`）。beta を共通プロトコルに移行したあと削除する |
 | `test/` | gtest |
 
