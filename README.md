@@ -2,23 +2,19 @@
 [![CI](https://github.com/rabbits-robotics/rabcl_ros2/actions/workflows/ci.yml/badge.svg)](https://github.com/rabbits-robotics/rabcl_ros2/actions/workflows/ci.yml)
 
 Rabbits Common Library の ROS 2 向けラッパー。ROS 2 のメッセージと [rabcl](https://github.com/rabbits-robotics/rabcl) の共通プロトコル（`rabcl::protocol`）を相互に変換する。
-rabcl 自体は ROS 2 に依存しないので、ROS 2 固有の変換だけをここに置く。機体の情報（関節名の並び）は持たず、呼び出し側（bridge の YAML）が渡す。
 
 ## 構成
 
-| ファイル | 内容 |
+| ディレクトリ | 内容 |
 |---|---|
-| `include/rabcl_ros2/convert.hpp` | `Convert` クラス。`JointStatesToMsg`（`JOINT_STATE` → `sensor_msgs/JointState`、関節番号 → 名前）、`MotorCommandsToMsg`（`MOTOR_COMMAND` → `sensor_msgs/JointState`、同じ引き方）、`ImuToMsg`（`IMU` → `sensor_msgs/Imu`）、`ReferenceIsConsistent` / `ReferenceToChassisVel` / `ReferenceToJointCmds` / `ReferenceToModes`（`rabbits_msgs/ReferenceCommand` → 下りメッセージ、名前 → 番号） |
-| `include/rabcl_ros2/utils.hpp` | `Utils` クラス。beta 用の旧変換（`AttractsCommand` ⇔ `rabcl::Info`）。beta を共通プロトコルに移行したあと削除する |
+| `include/rabcl_ros2/` / `src/` | `Convert`（共通プロトコルのメッセージ ⇔ `sensor_msgs/JointState`、`sensor_msgs/Imu`、`rabbits_msgs/ReferenceCommand`）、`Utils`（共通プロトコルより前の旧形式の変換） |
 | `test/` | gtest |
-
-依存: `rabcl`、`rabbits_msgs`、`sensor_msgs`。
 
 ## 使い方
 
-`rabbits_ws` の `機体名.repos` に rabcl と一緒に追加する。パッケージからは `package.xml` と `CMakeLists.txt` で `rabcl_ros2` に依存し、`#include <rabcl_ros2/convert.hpp>` で使う（[rabbits_bridge](https://github.com/rabbits-robotics/rabbits_bridge) が例）。
+### ROS 2 から
 
-同じ位置づけのライブラリとして、ESP32 ファームウェア向けの [rabcl_esp32](https://github.com/rabbits-robotics/rabcl_esp32) がある（こちらは rabcl に依存せず、ESP-IDF のドライバを包む）。
+`rabbits_ws` の `default_package_list.repos` と、`rabbits_bringup` の `機体名.repos` に、rabcl と一緒に追加する。パッケージからは `package.xml` と `CMakeLists.txt` で `rabcl_ros2` に依存し、`#include <rabcl_ros2/convert.hpp>` で使う（[rabbits_bridge](https://github.com/rabbits-robotics/rabbits_bridge) が例）。
 
 ## ビルド・テスト
 
@@ -28,7 +24,12 @@ colcon test --packages-select rabcl_ros2
 colcon test-result --verbose
 ```
 
-テストは `test/` に gtest で置いている。rabcl 系のリポジトリはユニットテストを必ず書き、CI で実行する（handbook の [common-lib.md](https://github.com/rabbits-robotics/.github/blob/main/docs/common-lib.md)）。
+テストは `test/` に gtest で置いている。
+
+## 設計方針
+
+- ROS 2 に固有の変換だけを置く。rabcl 自体を ROS 2 に依存させないため
+- 機体の情報（関節名とモード名の並び）は持たない。呼び出し側が渡す
 
 ## ライセンス
 
