@@ -44,6 +44,27 @@ bool Convert::JointStatesToMsg(
   return all_known;
 }
 
+bool Convert::MotorStatusToMsg(
+  const rabcl::protocol::JointState * joints, uint8_t count,
+  const std::vector<std::string> & names, rabbits_msgs::msg::MotorStatus & msg)
+{
+  bool all_known = true;
+  msg.name.clear();
+  msg.temperature.clear();
+  msg.error.clear();
+  for (uint8_t i = 0; i < count; ++i) {
+    const auto & j = joints[i];
+    if (j.id >= names.size()) {
+      all_known = false;
+      continue;
+    }
+    msg.name.push_back(names[j.id]);
+    msg.temperature.push_back(j.temperature);
+    msg.error.push_back(j.error);
+  }
+  return all_known;
+}
+
 bool Convert::MotorCommandsToMsg(
   const rabcl::protocol::MotorCommand * cmds, uint8_t count,
   const std::vector<std::string> & names, sensor_msgs::msg::JointState & msg)

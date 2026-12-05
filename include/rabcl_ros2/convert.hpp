@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include <rabbits_msgs/msg/motor_status.hpp>
 #include <rabbits_msgs/msg/reference_command.hpp>
 #include <sensor_msgs/msg/imu.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
@@ -22,6 +23,12 @@ public:
   static bool JointStatesToMsg(
     const rabcl::protocol::JointState * joints, uint8_t count,
     const std::vector<std::string> & names, sensor_msgs::msg::JointState & msg);
+
+  // JOINT_STATE → MotorStatus（温度とエラーコード）。名前の引き方と戻り値は JointStatesToMsg と同じ。
+  // header には触らない（呼ぶ側が joint_states と同じ時刻を入れる）
+  static bool MotorStatusToMsg(
+    const rabcl::protocol::JointState * joints, uint8_t count,
+    const std::vector<std::string> & names, rabbits_msgs::msg::MotorStatus & msg);
 
   // MOTOR_COMMAND → JointState（マイコンがモータに出している指令）。名前の引き方と戻り値は JointStatesToMsg と同じ
   static bool MotorCommandsToMsg(

@@ -7,7 +7,7 @@ Rabbits Common Library の ROS 2 向けラッパー。ROS 2 のメッセージ�
 
 | ディレクトリ | 内容 |
 |---|---|
-| `include/rabcl_ros2/` / `src/` | `Convert`（共通プロトコルのメッセージ ⇔ `sensor_msgs/JointState`、`sensor_msgs/Imu`、`rabbits_msgs/ReferenceCommand`）、`Utils`（共通プロトコルより前の旧形式の変換） |
+| `include/rabcl_ros2/` / `src/` | `Convert`（共通プロトコルのメッセージ ⇔ `sensor_msgs/JointState`、`sensor_msgs/Imu`、`rabbits_msgs/MotorStatus`、`rabbits_msgs/ReferenceCommand`）、`Utils`（共通プロトコルより前の旧形式の変換） |
 | `test/` | gtest |
 
 ## 使い方

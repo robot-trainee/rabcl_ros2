@@ -68,6 +68,50 @@ TEST(Convert, JointStatesToMsgSkipsUnknownId)
   EXPECT_DOUBLE_EQ(msg.position[0], 2.0);
 }
 
+TEST(Convert, MotorStatusToMsgUsesNamesByIndex)
+{
+  const JointState joints[2] = {
+    {2, 1.0f, 2.0f, 3.0f, 40.0f, 0},
+    {0, -1.0f, -2.0f, -3.0f, 30.5f, 3},
+  };
+  const std::vector<std::string> names = {"a", "b", "c"};
+  rabbits_msgs::msg::MotorStatus msg;
+  EXPECT_TRUE(Convert::MotorStatusToMsg(joints, 2, names, msg));
+  ASSERT_EQ(msg.name.size(), 2u);
+  ASSERT_EQ(msg.temperature.size(), 2u);
+  ASSERT_EQ(msg.error.size(), 2u);
+  EXPECT_EQ(msg.name[0], "c");
+  EXPECT_EQ(msg.name[1], "a");
+  EXPECT_FLOAT_EQ(msg.temperature[0], 40.0f);
+  EXPECT_FLOAT_EQ(msg.temperature[1], 30.5f);
+  EXPECT_EQ(msg.error[0], 0);
+  EXPECT_EQ(msg.error[1], 3);
+}
+
+TEST(Convert, MotorStatusToMsgSkipsUnknownId)
+{
+  const JointState joints[2] = {{5, 0, 0, 0, 50.0f, 1}, {1, 0, 0, 0, 35.0f, 0}};
+  const std::vector<std::string> names = {"a", "b", "c"};
+  rabbits_msgs::msg::MotorStatus msg;
+  EXPECT_FALSE(Convert::MotorStatusToMsg(joints, 2, names, msg));
+  ASSERT_EQ(msg.name.size(), 1u);
+  EXPECT_EQ(msg.name[0], "b");
+  EXPECT_FLOAT_EQ(msg.temperature[0], 35.0f);
+  EXPECT_EQ(msg.error[0], 0);
+}
+
+TEST(Convert, MotorStatusToMsgClearsOldContent)
+{
+  rabbits_msgs::msg::MotorStatus msg;
+  msg.name = {"old"};
+  msg.temperature = {99.0f};
+  msg.error = {9};
+  EXPECT_TRUE(Convert::MotorStatusToMsg(nullptr, 0, {"a"}, msg));
+  EXPECT_TRUE(msg.name.empty());
+  EXPECT_TRUE(msg.temperature.empty());
+  EXPECT_TRUE(msg.error.empty());
+}
+
 TEST(Convert, ImuToMsgQuaternionIdentityForZeroEuler)
 {
   Imu imu = {{1.0f, 2.0f, 9.81f}, {0.1f, 0.2f, 0.3f}, {0.0f, 0.0f, 0.0f}};
